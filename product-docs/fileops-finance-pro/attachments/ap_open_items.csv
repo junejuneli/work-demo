@@ -1,0 +1,4 @@
+vendor,invoice_no,due_date,amount,currency,bank_account
+OpenAI Ltd,INV-001,2025-10-10,3850,CNY,BOC-001
+AWS China,INV-002,2025-10-15,5720,CNY,BOC-002
+OfficeMart,INV-004,2025-10-18,800,CNY,BOC-003
