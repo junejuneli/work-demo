@@ -1,0 +1,88 @@
+.app-layout {
+  min-height: 100vh;
+  background: var(--semi-color-bg-0);
+}
+
+.app-header {
+  background: var(--semi-color-bg-2);
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--semi-color-border);
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.app-content {
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.content-wrapper {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.welcome-card,
+.demo-card,
+.info-card {
+  box-shadow: var(--semi-shadow-elevated);
+}
+
+.version-info {
+  padding: 12px;
+  background: var(--semi-color-fill-0);
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.version-info div {
+  margin: 4px 0;
+}
+
+.counter-display {
+  padding: 32px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  color: white;
+  min-width: 200px;
+  text-align: center;
+}
+
+.counter-display h2 {
+  color: white;
+  margin: 0;
+  font-size: 64px;
+  font-weight: bold;
+}
+
+.app-footer {
+  background: var(--semi-color-bg-1);
+  padding: 16px;
+  text-align: center;
+  border-top: 1px solid var(--semi-color-border);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .app-content {
+    padding: 16px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .counter-display h2 {
+    font-size: 48px;
+  }
+}

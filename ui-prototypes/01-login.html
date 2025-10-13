@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - AI 工作台</title>
+    <link rel="stylesheet" href="https://unpkg.com/@douyinfe/semi-ui@2.52.0/dist/css/semi.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .login-container {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            width: 100%;
+            max-width: 420px;
+            padding: 48px 40px;
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .app-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1c1f23;
+            margin-bottom: 8px;
+        }
+
+        .app-desc {
+            font-size: 14px;
+            color: #86909c;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1c1f23;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #e3e5e8;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: #0077fa;
+        }
+
+        .form-input::placeholder {
+            color: #c9cdd4;
+        }
+
+        .form-input.error {
+            border-color: #f53f3f;
+        }
+
+        .error-message {
+            font-size: 12px;
+            color: #f53f3f;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            font-size: 14px;
+            color: #4e5969;
+            cursor: pointer;
+        }
+
+        .link {
+            font-size: 14px;
+            color: #0077fa;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .link:hover {
+            color: #0065d9;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: #0077fa;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 16px;
+        }
+
+        .submit-btn:hover {
+            background: #0065d9;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.98);
+        }
+
+        .submit-btn.loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 24px 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e3e5e8;
+        }
+
+        .divider-text {
+            padding: 0 16px;
+            font-size: 13px;
+            color: #86909c;
+        }
+
+        .signup-text {
+            text-align: center;
+            font-size: 14px;
+            color: #4e5969;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #e3e5e8;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 12px;
+        }
+
+        .footer-link {
+            font-size: 13px;
+            color: #86909c;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .footer-link:hover {
+            color: #4e5969;
+        }
+
+        .copyright {
+            font-size: 12px;
+            color: #c9cdd4;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 32px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <!-- Logo -->
+        <div class="logo-area">
+            <div class="logo">
+                <span class="logo-text">AI</span>
+            </div>
+            <h1 class="app-name">AI 工作台</h1>
+            <p class="app-desc">智能协作，高效办公</p>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label class="form-label" for="email">邮箱地址</label>
+                <input
+                    type="email"
+                    id="email"
+                    class="form-input"
+                    placeholder="请输入邮箱地址"
+                    required
+                >
+                <div class="error-message" id="emailError">请输入有效的邮箱地址</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">密码</label>
+                <input
+                    type="password"
+                    id="password"
+                    class="form-input"
+                    placeholder="请输入密码"
+                    required
+                >
+                <div class="error-message" id="passwordError">密码长度至少为 6 位</div>
+            </div>
+
+            <div class="form-actions">
+                <div class="checkbox-wrapper">
+                    <input type="checkbox" id="remember" class="checkbox">
+                    <label for="remember" class="checkbox-label">记住我</label>
+                </div>
+                <a href="#" class="link">忘记密码？</a>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                登录
+            </button>
+        </form>
+
+        <div class="divider">
+            <span class="divider-text">或</span>
+        </div>
+
+        <p class="signup-text">
+            还没有账号？<a href="#" class="link">立即注册</a>
+        </p>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="footer-links">
+                <a href="#" class="footer-link">用户协议</a>
+                <a href="#" class="footer-link">隐私政策</a>
+                <a href="#" class="footer-link">帮助中心</a>
+            </div>
+            <p class="copyright">© 2024 AI 工作台. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email');
+            const password = document.getElementById('password');
+            const submitBtn = document.getElementById('submitBtn');
+            const emailError = document.getElementById('emailError');
+            const passwordError = document.getElementById('passwordError');
+
+            // Reset errors
+            email.classList.remove('error');
+            password.classList.remove('error');
+            emailError.classList.remove('show');
+            passwordError.classList.remove('show');
+
+            let hasError = false;
+
+            // Validate email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email.value)) {
+                email.classList.add('error');
+                emailError.classList.add('show');
+                hasError = true;
+            }
+
+            // Validate password
+            if (password.value.length < 6) {
+                password.classList.add('error');
+                passwordError.classList.add('show');
+                hasError = true;
+            }
+
+            if (hasError) return;
+
+            // Simulate login
+            submitBtn.classList.add('loading');
+            submitBtn.textContent = '登录中...';
+
+            setTimeout(() => {
+                window.location.href = '02-home-work.html';
+            }, 1000);
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小憩模式 - AI 工作台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* 主容器 */
+        .immersive-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: all 1s ease;
+        }
+
+        /* 顶部控制栏 */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 100%);
+        }
+
+        .time-display {
+            font-size: 48px;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .date-display {
+            font-size: 16px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.85);
+            margin-top: 4px;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .control-btn {
+            width: 44px;
+            height: 44px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 20px;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.05);
+        }
+
+        /* 底部信息栏 */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 32px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(to top, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 100%);
+        }
+
+        .ambient-control {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 60px;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .ambient-info {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 14px;
+            font-weight: 500;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+            min-width: 120px;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .volume-icon {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 18px;
+        }
+
+        .volume-slider {
+            width: 120px;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            appearance: none;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .volume-value {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 13px;
+            min-width: 32px;
+        }
+
+        /* 主题选择弹窗 */
+        .theme-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(12px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .theme-modal.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .theme-panel {
+            background: #fff;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 900px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .theme-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .theme-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1c1f23;
+        }
+
+        .close-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #f7f8fa;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            color: #86909c;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #e3e5e8;
+            color: #1c1f23;
+        }
+
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .theme-card {
+            border: 2px solid #e3e5e8;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .theme-card:hover {
+            border-color: #0077fa;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 119, 250, 0.15);
+        }
+
+        .theme-card.active {
+            border-color: #0077fa;
+            box-shadow: 0 4px 16px rgba(0, 119, 250, 0.2);
+        }
+
+        .theme-preview {
+            width: 100%;
+            height: 140px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .theme-info {
+            padding: 16px;
+        }
+
+        .theme-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1c1f23;
+            margin-bottom: 4px;
+        }
+
+        .theme-desc {
+            font-size: 13px;
+            color: #86909c;
+        }
+
+        .active-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #0077fa;
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .theme-card.active .active-badge {
+            display: block;
+        }
+
+        /* 主题背景样式 */
+        /* 1. 雨天窗景 */
+        .theme-rainy {
+            background: linear-gradient(to bottom, #4a5568 0%, #2d3748 100%);
+        }
+
+        .rain {
+            position: absolute;
+            width: 2px;
+            height: 60px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(255,255,255,0.4));
+            animation: rainfall 1s linear infinite;
+        }
+
+        @keyframes rainfall {
+            0% { transform: translateY(-100px); opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0.3; }
+        }
+
+        /* 2. 海边日落 */
+        .theme-sunset {
+            background: linear-gradient(to bottom,
+                #ff6b6b 0%,
+                #ff8787 25%,
+                #ffa07a 50%,
+                #ffb88c 75%,
+                #ffd1a3 100%
+            );
+            animation: sunsetShift 30s ease infinite;
+        }
+
+        @keyframes sunsetShift {
+            0%, 100% { filter: hue-rotate(0deg); }
+            50% { filter: hue-rotate(10deg); }
+        }
+
+        /* 3. 森林晨曦 */
+        .theme-forest {
+            background: linear-gradient(to bottom,
+                #2d5016 0%,
+                #3d6a1f 50%,
+                #4a7c2a 100%
+            );
+        }
+
+        .leaf {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: rgba(139, 195, 74, 0.6);
+            border-radius: 50% 0;
+            animation: leafFall 15s linear infinite;
+        }
+
+        @keyframes leafFall {
+            0% { transform: translateY(-100px) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        /* 4. 星空夜晚 */
+        .theme-starry {
+            background: linear-gradient(to bottom, #000428 0%, #004e92 100%);
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* 5. 樱花飘落 */
+        .theme-sakura {
+            background: linear-gradient(to bottom,
+                #ffd6e0 0%,
+                #ffc2d1 50%,
+                #ffadc7 100%
+            );
+        }
+
+        .petal {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: rgba(255, 182, 193, 0.8);
+            border-radius: 50% 0 50% 0;
+            animation: petalFall 12s linear infinite;
+        }
+
+        @keyframes petalFall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* 6. 雪景冬日 */
+        .theme-snow {
+            background: linear-gradient(to bottom, #e0eafc 0%, #cfdef3 100%);
+        }
+
+        .snowflake {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: snowfall 10s linear infinite;
+        }
+
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-100px) translateX(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) translateX(50px);
+                opacity: 0.5;
+            }
+        }
+
+        /* 7. 咖啡馆 */
+        .theme-cafe {
+            background: linear-gradient(to bottom,
+                #8b6f47 0%,
+                #6b5737 50%,
+                #4a3f28 100%
+            );
+        }
+
+        /* 8. 图书馆 */
+        .theme-library {
+            background: linear-gradient(to bottom,
+                #3e2723 0%,
+                #5d4037 50%,
+                #4e342e 100%
+            );
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .time-display {
+                font-size: 32px;
+            }
+
+            .theme-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .control-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .theme-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="immersiveContainer" class="immersive-container theme-rainy">
+
+        <!-- 动态元素容器 -->
+        <div id="dynamicElements"></div>
+
+        <!-- 顶部控制栏 -->
+        <div class="top-bar">
+            <div>
+                <div class="time-display" id="timeDisplay">00:00</div>
+                <div class="date-display" id="dateDisplay">2024年10月2日 星期三</div>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn" onclick="openThemeModal()" title="切换主题">
+                    <span>⚙️</span>
+                </button>
+                <button class="control-btn" onclick="backToWork()" title="返回工作">
+                    <span>💼</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 底部环境音控制 -->
+        <div class="bottom-bar">
+            <div class="ambient-control">
+                <div class="ambient-info" id="ambientInfo">
+                    <div>雨天窗景</div>
+                    <div style="font-size: 12px; opacity: 0.8; margin-top: 2px;">雨声 · 雷声</div>
+                </div>
+                <div class="volume-control">
+                    <span class="volume-icon">🔊</span>
+                    <input
+                        type="range"
+                        class="volume-slider"
+                        min="0"
+                        max="100"
+                        value="65"
+                        id="volumeSlider"
+                        oninput="updateVolume(this.value)"
+                    >
+                    <span class="volume-value" id="volumeValue">65%</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 主题选择弹窗 -->
+    <div id="themeModal" class="theme-modal">
+        <div class="theme-panel">
+            <div class="theme-header">
+                <h2 class="theme-title">选择主题</h2>
+                <button class="close-btn" onclick="closeThemeModal()">✕</button>
+            </div>
+
+            <div class="theme-grid">
+
+                <!-- 雨天窗景 -->
+                <div class="theme-card active" onclick="changeTheme('rainy')">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #4a5568 0%, #2d3748 100%);">
+                        <div class="active-badge">使用中</div>
+                    </div>
+                    <div class="theme-info">
+                        <div class="theme-name">雨天窗景</div>
+                        <div class="theme-desc">雨声 · 雷声</div>
+                    </div>
+                </div>
+
+                <!-- 海边日落 -->
+                <div class="theme-card" onclick="changeTheme('sunset')">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #ff6b6b 0%, #ffa07a 50%, #ffd1a3 100%);"></div>
+                    <div class="theme-info">
+                        <div class="theme-name">海边日落</div>
+                        <div class="theme-desc">海浪声 · 海鸥声</div>
+                    </div>
+                </div>
+
+                <!-- 森林晨曦 -->
+                <div class="theme-card" onclick="changeTheme('forest')">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #2d5016 0%, #4a7c2a 100%);"></div>
+                    <div class="theme-info">
+                        <div class="theme-name">森林晨曦</div>
+                        <div class="theme-desc">鸟鸣 · 风声</div>
+                    </div>
+                </div>
+
+                <!-- 星空夜晚 -->
+                <div class="theme-card" onclick="changeTheme('starry')">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #000428 0%, #004e92 100%);"></div>
+                    <div class="theme-info">
+                        <div class="theme-name">星空夜晚</div>
+                        <div class="theme-desc">虫鸣 · 静谧</div>
+                    </div>
+                </div>
+
+                <!-- 樱花飘落 -->
+                <div class="theme-card" onclick="changeTheme('sakura')">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #ffd6e0 0%, #ffadc7 100%);"></div>
+                    <div class="theme-info">
+                        <div class="theme-name">樱花飘落</div>
+                        <div class="theme-desc">风声 · 花瓣声</div>
+                    </div>
+                </div>
+
+                <!-- 雪景冬日 -->
+                <div class="theme-card" onclick="changeTheme('snow')">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #e0eafc 0%, #cfdef3 100%);"></div>
+                    <div class="theme-info">
+                        <div class="theme-name">雪景冬日</div>
+                        <div class="theme-desc">雪落声 · 寂静</div>
+                    </div>
+                </div>
+
+                <!-- 咖啡馆 -->
+                <div class="theme-card" onclick="changeTheme('cafe')">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #8b6f47 0%, #4a3f28 100%);"></div>
+                    <div class="theme-info">
+                        <div class="theme-name">温馨咖啡馆</div>
+                        <div class="theme-desc">爵士乐 · 咖啡馆环境音</div>
+                    </div>
+                </div>
+
+                <!-- 图书馆 -->
+                <div class="theme-card" onclick="changeTheme('library')">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #3e2723 0%, #4e342e 100%);"></div>
+                    <div class="theme-info">
+                        <div class="theme-name">静谧图书馆</div>
+                        <div class="theme-desc">翻书声 · 安静氛围</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 主题配置
+        const themes = {
+            rainy: {
+                name: '雨天窗景',
+                desc: '雨声 · 雷声',
+                class: 'theme-rainy',
+                particle: 'rain',
+                particleCount: 150
+            },
+            sunset: {
+                name: '海边日落',
+                desc: '海浪声 · 海鸥声',
+                class: 'theme-sunset',
+                particle: null,
+                particleCount: 0
+            },
+            forest: {
+                name: '森林晨曦',
+                desc: '鸟鸣 · 风声',
+                class: 'theme-forest',
+                particle: 'leaf',
+                particleCount: 30
+            },
+            starry: {
+                name: '星空夜晚',
+                desc: '虫鸣 · 静谧',
+                class: 'theme-starry',
+                particle: 'star',
+                particleCount: 200
+            },
+            sakura: {
+                name: '樱花飘落',
+                desc: '风声 · 花瓣声',
+                class: 'theme-sakura',
+                particle: 'petal',
+                particleCount: 50
+            },
+            snow: {
+                name: '雪景冬日',
+                desc: '雪落声 · 寂静',
+                class: 'theme-snow',
+                particle: 'snowflake',
+                particleCount: 100
+            },
+            cafe: {
+                name: '温馨咖啡馆',
+                desc: '爵士乐 · 咖啡馆环境音',
+                class: 'theme-cafe',
+                particle: null,
+                particleCount: 0
+            },
+            library: {
+                name: '静谧图书馆',
+                desc: '翻书声 · 安静氛围',
+                class: 'theme-library',
+                particle: null,
+                particleCount: 0
+            }
+        };
+
+        let currentTheme = 'rainy';
+
+        // 更新时间
+        function updateTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('timeDisplay').textContent = `${hours}:${minutes}`;
+
+            const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const date = now.getDate();
+            const day = days[now.getDay()];
+            document.getElementById('dateDisplay').textContent = `${year}年${month}月${date}日 ${day}`;
+        }
+
+        // 初始化时间
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // 切换主题
+        function changeTheme(themeId) {
+            currentTheme = themeId;
+            const theme = themes[themeId];
+            const container = document.getElementById('immersiveContainer');
+
+            // 移除所有主题类
+            Object.values(themes).forEach(t => {
+                container.classList.remove(t.class);
+            });
+
+            // 添加新主题类
+            container.classList.add(theme.class);
+
+            // 更新主题信息
+            document.getElementById('ambientInfo').innerHTML = `
+                <div>${theme.name}</div>
+                <div style="font-size: 12px; opacity: 0.8; margin-top: 2px;">${theme.desc}</div>
+            `;
+
+            // 生成动态元素
+            generateParticles(theme.particle, theme.particleCount);
+
+            // 更新主题卡片激活状态
+            document.querySelectorAll('.theme-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.target.closest('.theme-card').classList.add('active');
+
+            // 关闭弹窗
+            setTimeout(() => {
+                closeThemeModal();
+            }, 300);
+        }
+
+        // 生成粒子
+        function generateParticles(type, count) {
+            const container = document.getElementById('dynamicElements');
+            container.innerHTML = '';
+
+            if (!type) return;
+
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = type;
+
+                // 随机位置
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 2) + 's';
+
+                // 星星特殊处理
+                if (type === 'star') {
+                    particle.style.top = Math.random() * 100 + '%';
+                    particle.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                }
+
+                container.appendChild(particle);
+            }
+        }
+
+        // 初始化粒子
+        generateParticles('rain', 150);
+
+        // 打开主题弹窗
+        function openThemeModal() {
+            document.getElementById('themeModal').classList.add('show');
+        }
+
+        // 关闭主题弹窗
+        function closeThemeModal() {
+            document.getElementById('themeModal').classList.remove('show');
+        }
+
+        // 返回工作
+        function backToWork() {
+            if (confirm('确定要结束小憩模式返回工作吗？')) {
+                window.location.href = '02-home-work.html';
+            }
+        }
+
+        // 更新音量
+        function updateVolume(value) {
+            document.getElementById('volumeValue').textContent = value + '%';
+            // 这里可以接入实际的音频控制
+        }
+
+        // ESC 键关闭弹窗
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeThemeModal();
+            }
+        });
+
+        // 点击弹窗背景关闭
+        document.getElementById('themeModal').addEventListener('click', (e) => {
+            if (e.target.id === 'themeModal') {
+                closeThemeModal();
+            }
+        });
+    </script>
+
+</body>
+</html>

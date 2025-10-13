@@ -1,4 +1,0 @@
-customer,invoice_no,invoice_date,amount,currency
-ACME,AR-0007,2025-09-10,12000,CNY
-Beta,AR-0008,2025-08-20,8000,CNY
-Gamma,AR-0009,2025-07-15,5000,CNY

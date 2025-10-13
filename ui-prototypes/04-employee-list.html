@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>团队成员 - AI 工作台</title>
+    <link rel="stylesheet" href="https://unpkg.com/@douyinfe/semi-ui@2.52.0/dist/css/semi.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f7f8fa;
+            color: #1c1f23;
+        }
+
+        .page-header {
+            background: #fff;
+            border-bottom: 1px solid #e3e5e8;
+            padding: 16px 24px;
+        }
+
+        .page-header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            background: transparent;
+            border: 1px solid #e3e5e8;
+            border-radius: 6px;
+            color: #4e5969;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #f7f8fa;
+            border-color: #c9cdd4;
+        }
+
+        .page-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1c1f23;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #e8f3ff;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #0077fa;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #0077fa;
+        }
+
+        .primary-btn {
+            padding: 8px 16px;
+            background: #0077fa;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: #0065d9;
+        }
+
+        .page-content {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 24px;
+        }
+
+        .filter-bar {
+            background: #fff;
+            border: 1px solid #e3e5e8;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-tab {
+            padding: 6px 14px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #4e5969;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-tab.active {
+            background: #1c1f23;
+            color: #fff;
+        }
+
+        .filter-tab:hover:not(.active) {
+            background: #f7f8fa;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-input {
+            width: 240px;
+            padding: 7px 12px;
+            border: 1px solid #e3e5e8;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: #0077fa;
+        }
+
+        .search-input::placeholder {
+            color: #86909c;
+        }
+
+        .filter-btn {
+            padding: 7px 12px;
+            background: #fff;
+            border: 1px solid #e3e5e8;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            background: #f7f8fa;
+        }
+
+        .employee-card {
+            background: #fff;
+            border: 1px solid #e3e5e8;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+
+        .employee-card:hover {
+            border-color: #c9cdd4;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .employee-header {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .employee-avatar {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 600;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .employee-info {
+            flex: 1;
+        }
+
+        .employee-name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .employee-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1c1f23;
+        }
+
+        .level-badge {
+            padding: 2px 8px;
+            background: #e8f3ff;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #0077fa;
+        }
+
+        .status-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .status-tag.idle {
+            background: #e8ffea;
+            color: #00b42a;
+        }
+
+        .status-tag.busy {
+            background: #fff7e8;
+            color: #ff7d00;
+        }
+
+        .status-tag .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .status-tag.idle .dot {
+            background: #00b42a;
+        }
+
+        .status-tag.busy .dot {
+            background: #ff7d00;
+        }
+
+        .employee-role {
+            font-size: 13px;
+            color: #86909c;
+            margin-bottom: 12px;
+        }
+
+        .employee-stats {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 12px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #4e5969;
+        }
+
+        .stat-icon {
+            width: 16px;
+            height: 16px;
+            color: #86909c;
+        }
+
+        .progress-section {
+            margin-bottom: 12px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: #86909c;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #f2f3f5;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #0077fa;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .current-task {
+            background: #fff7e8;
+            border: 1px solid #ffe7ba;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .task-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: #1c1f23;
+        }
+
+        .task-progress {
+            font-size: 12px;
+            font-weight: 600;
+            color: #ff7d00;
+        }
+
+        .task-bar {
+            height: 4px;
+            background: #ffe7ba;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .task-fill {
+            height: 100%;
+            background: #ff7d00;
+            border-radius: 2px;
+        }
+
+        .employee-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .skill-tag {
+            padding: 4px 10px;
+            background: #f2f3f5;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #4e5969;
+        }
+
+        .employee-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 7px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .action-btn.primary {
+            background: #1c1f23;
+            color: #fff;
+        }
+
+        .action-btn.primary:hover {
+            background: #272b30;
+        }
+
+        .action-btn.secondary {
+            background: #f2f3f5;
+            color: #1c1f23;
+        }
+
+        .action-btn.secondary:hover {
+            background: #e5e6eb;
+        }
+
+        .page-footer {
+            text-align: center;
+            padding: 24px;
+            font-size: 13px;
+            color: #86909c;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="page-header">
+        <div class="page-header-inner">
+            <div class="header-left">
+                <button class="back-btn" onclick="window.location.href='index.html'">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    </svg>
+                    返回
+                </button>
+                <h1 class="page-title">团队成员</h1>
+            </div>
+            <div class="header-actions">
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    3 人空闲
+                </div>
+                <button class="primary-btn">+ 添加成员</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="page-content">
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="filter-tabs">
+                <button class="filter-tab active">全部 (5)</button>
+                <button class="filter-tab">空闲 (3)</button>
+                <button class="filter-tab">工作中 (2)</button>
+            </div>
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="搜索成员...">
+                <button class="filter-btn">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M2 4.5h12M4 8h8M6 11.5h4" stroke="#4e5969" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Employee List -->
+
+        <!-- Employee 1 -->
+        <div class="employee-card">
+            <div class="employee-header">
+                <div class="employee-avatar" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">文</div>
+                <div class="employee-info">
+                    <div class="employee-name-row">
+                        <span class="employee-name">张文轩</span>
+                        <span class="level-badge">L3</span>
+                        <span class="status-tag idle">
+                            <span class="dot"></span>
+                            空闲
+                        </span>
+                    </div>
+                    <div class="employee-role">文档专员</div>
+                    <div class="employee-stats">
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 2L10 6.5H14L11 9.5L12 14L8 11.5L4 14L5 9.5L2 6.5H6L8 2Z"/>
+                            </svg>
+                            680/1000 经验
+                        </div>
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M3 3h10v10H3V3zm2 2v6h6V5H5z"/>
+                            </svg>
+                            47 任务
+                        </div>
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <circle cx="8" cy="8" r="6"/>
+                            </svg>
+                            4.8 分
+                        </div>
+                    </div>
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            <span>等级进度</span>
+                            <span>距离 L4 还需 320 经验</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 68%"></div>
+                        </div>
+                    </div>
+                    <div class="employee-skills">
+                        <span class="skill-tag">文档总结</span>
+                        <span class="skill-tag">格式转换</span>
+                        <span class="skill-tag">多语言翻译</span>
+                    </div>
+                    <div class="employee-actions">
+                        <button class="action-btn primary" onclick="window.location.href='04-employee-detail.html'">查看详情</button>
+                        <button class="action-btn secondary">分配任务</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee 2 -->
+        <div class="employee-card">
+            <div class="employee-header">
+                <div class="employee-avatar" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">数</div>
+                <div class="employee-info">
+                    <div class="employee-name-row">
+                        <span class="employee-name">李数研</span>
+                        <span class="level-badge">L2</span>
+                        <span class="status-tag busy">
+                            <span class="dot"></span>
+                            工作中
+                        </span>
+                    </div>
+                    <div class="employee-role">数据分析师</div>
+                    <div class="employee-stats">
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 2L10 6.5H14L11 9.5L12 14L8 11.5L4 14L5 9.5L2 6.5H6L8 2Z"/>
+                            </svg>
+                            320/500 经验
+                        </div>
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M3 3h10v10H3V3zm2 2v6h6V5H5z"/>
+                            </svg>
+                            23 任务
+                        </div>
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <circle cx="8" cy="8" r="6"/>
+                            </svg>
+                            4.9 分
+                        </div>
+                    </div>
+                    <div class="current-task">
+                        <div class="task-header">
+                            <span class="task-name">Q1 销售数据分析</span>
+                            <span class="task-progress">75%</span>
+                        </div>
+                        <div class="task-bar">
+                            <div class="task-fill" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="employee-skills">
+                        <span class="skill-tag">趋势分析</span>
+                        <span class="skill-tag">数据可视化</span>
+                        <span class="skill-tag">异常检测</span>
+                    </div>
+                    <div class="employee-actions">
+                        <button class="action-btn secondary">查看进度</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee 3 -->
+        <div class="employee-card">
+            <div class="employee-header">
+                <div class="employee-avatar" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">码</div>
+                <div class="employee-info">
+                    <div class="employee-name-row">
+                        <span class="employee-name">王码农</span>
+                        <span class="level-badge">L2</span>
+                        <span class="status-tag idle">
+                            <span class="dot"></span>
+                            空闲
+                        </span>
+                    </div>
+                    <div class="employee-role">代码工程师</div>
+                    <div class="employee-stats">
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 2L10 6.5H14L11 9.5L12 14L8 11.5L4 14L5 9.5L2 6.5H6L8 2Z"/>
+                            </svg>
+                            280/500 经验
+                        </div>
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M3 3h10v10H3V3zm2 2v6h6V5H5z"/>
+                            </svg>
+                            18 任务
+                        </div>
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <circle cx="8" cy="8" r="6"/>
+                            </svg>
+                            4.7 分
+                        </div>
+                    </div>
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            <span>等级进度</span>
+                            <span>距离 L3 还需 220 经验</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 56%"></div>
+                        </div>
+                    </div>
+                    <div class="employee-skills">
+                        <span class="skill-tag">代码审查</span>
+                        <span class="skill-tag">重构优化</span>
+                        <span class="skill-tag">文档生成</span>
+                    </div>
+                    <div class="employee-actions">
+                        <button class="action-btn primary">查看详情</button>
+                        <button class="action-btn secondary">分配任务</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee 4 -->
+        <div class="employee-card">
+            <div class="employee-header">
+                <div class="employee-avatar" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">笔</div>
+                <div class="employee-info">
+                    <div class="employee-name-row">
+                        <span class="employee-name">陈笔墨</span>
+                        <span class="level-badge">L1</span>
+                        <span class="status-tag idle">
+                            <span class="dot"></span>
+                            空闲
+                        </span>
+                    </div>
+                    <div class="employee-role">文案策划师</div>
+                    <div class="employee-stats">
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 2L10 6.5H14L11 9.5L12 14L8 11.5L4 14L5 9.5L2 6.5H6L8 2Z"/>
+                            </svg>
+                            150/200 经验
+                        </div>
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M3 3h10v10H3V3zm2 2v6h6V5H5z"/>
+                            </svg>
+                            12 任务
+                        </div>
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <circle cx="8" cy="8" r="6"/>
+                            </svg>
+                            4.6 分
+                        </div>
+                    </div>
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            <span>等级进度</span>
+                            <span>距离 L2 还需 50 经验</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="employee-skills">
+                        <span class="skill-tag">创意文案</span>
+                        <span class="skill-tag">社交媒体</span>
+                        <span class="skill-tag">内容润色</span>
+                    </div>
+                    <div class="employee-actions">
+                        <button class="action-btn primary">查看详情</button>
+                        <button class="action-btn secondary">分配任务</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee 5 -->
+        <div class="employee-card">
+            <div class="employee-header">
+                <div class="employee-avatar" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">研</div>
+                <div class="employee-info">
+                    <div class="employee-name-row">
+                        <span class="employee-name">赵研究</span>
+                        <span class="level-badge">L1</span>
+                        <span class="status-tag busy">
+                            <span class="dot"></span>
+                            工作中
+                        </span>
+                    </div>
+                    <div class="employee-role">信息研究员</div>
+                    <div class="employee-stats">
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M8 2L10 6.5H14L11 9.5L12 14L8 11.5L4 14L5 9.5L2 6.5H6L8 2Z"/>
+                            </svg>
+                            95/200 经验
+                        </div>
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <path d="M3 3h10v10H3V3zm2 2v6h6V5H5z"/>
+                            </svg>
+                            8 任务
+                        </div>
+                        <div class="stat-item">
+                            <svg class="stat-icon" viewBox="0 0 16 16" fill="currentColor">
+                                <circle cx="8" cy="8" r="6"/>
+                            </svg>
+                            4.5 分
+                        </div>
+                    </div>
+                    <div class="current-task">
+                        <div class="task-header">
+                            <span class="task-name">竞品分析报告</span>
+                            <span class="task-progress">45%</span>
+                        </div>
+                        <div class="task-bar">
+                            <div class="task-fill" style="width: 45%"></div>
+                        </div>
+                    </div>
+                    <div class="employee-skills">
+                        <span class="skill-tag">深度调研</span>
+                        <span class="skill-tag">资料整理</span>
+                        <span class="skill-tag">洞察提炼</span>
+                    </div>
+                    <div class="employee-actions">
+                        <button class="action-btn secondary">查看进度</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="page-footer">
+        共 5 名成员 · 3 名空闲 · 2 名工作中
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,175 @@
+.employee-detail-page {
+  background-color: #f7f8fa;
+  min-height: 100vh;
+  padding: 32px 0 48px;
+}
+
+.employee-detail-wrapper {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.employee-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-back-button {
+  color: #1c1f23;
+}
+
+.header-title {
+  margin: 0;
+  color: #1c1f23;
+}
+
+.employee-info-card {
+  background: #fff;
+}
+
+.employee-info-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.employee-name {
+  color: #1c1f23;
+}
+
+.employee-level {
+  background: #0077fa;
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 12px;
+}
+
+.employee-status {
+  background: #e8f3ff;
+  color: #0077fa;
+  border-radius: 999px;
+  padding: 2px 12px;
+}
+
+.employee-role {
+  font-size: 15px;
+  color: #4e5969;
+}
+
+.employee-meta {
+  margin-top: 4px;
+}
+
+.metric-card {
+  background: #fafbfc;
+  border-radius: 8px;
+  padding: 16px;
+  text-align: left;
+  min-width: 200px;
+  width: 100%;
+}
+
+.metric-value {
+  font-size: 32px;
+  font-weight: 600;
+  display: block;
+  line-height: 1.1;
+}
+
+.metric-label {
+  font-size: 13px;
+  color: #86909c;
+}
+
+.skill-card {
+  height: 100%;
+}
+
+.skill-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skill-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.skill-name {
+  color: #1c1f23;
+  font-weight: 500;
+}
+
+.skill-level {
+  font-size: 13px;
+  color: #86909c;
+}
+
+.skill-locked .skill-name,
+.skill-locked .skill-level {
+  color: rgba(134, 144, 156, 0.6);
+}
+
+.skill-locked .semi-progress-text {
+  color: rgba(28, 31, 35, 0.45);
+}
+
+.tasks-card .semi-card-header {
+  border-bottom: 1px solid #f2f3f5;
+}
+
+.view-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #0077fa;
+  font-size: 13px;
+  padding: 0;
+  height: auto;
+}
+
+.task-item {
+  border: 1px solid #e3e5e8;
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 12px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.task-item:hover {
+  border-color: #0077fa;
+  background-color: #fafbfc;
+}
+
+.task-title {
+  margin: 0;
+  color: #1c1f23;
+}
+
+.employee-footer {
+  display: block;
+  color: #4e5969;
+}
+
+@media (max-width: 768px) {
+  .employee-detail-page {
+    padding: 24px 0 32px;
+  }
+
+  .employee-detail-wrapper {
+    padding: 0 16px;
+  }
+
+  .metric-card {
+    min-width: unset;
+  }
+}
